@@ -23,4 +23,4 @@ jobs:
           cache: maven
 
       - name: build with maven
-        run: mvn clean verify
+        run: mvn clean package

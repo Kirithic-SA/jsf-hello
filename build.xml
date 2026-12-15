@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project name="jsf-hello" default="war" basedir=".">
+
+    <description>Simple JSF + PrimeFaces app (Tomcat 10.1, Java 17) built with Ant</description>
+
+    <!-- Local settings: edit build.properties -->
+    <property file="build.properties"/>
+
+    <property name="src.dir"      value="src"/>
+    <property name="web.dir"      value="WebContent"/>
+    <property name="lib.dir"      value="${web.dir}/WEB-INF/lib"/>
+    <property name="build.dir"    value="build"/>
+    <property name="classes.dir"  value="${build.dir}/classes"/>
+    <property name="dist.dir"     value="dist"/>
+    <property name="war.name"     value="jsf-hello"/>
+    <property name="java.release" value="17"/>
+
+    <!-- Dependency versions: change here to upgrade -->
+    <property name="maven"             value="https://repo1.maven.org/maven2"/>
+    <property name="primefaces.ver"    value="14.0.0"/>
+    <property name="faces.ver"         value="4.0.5"/>
+    <property name="weld.ver"          value="5.1.2.Final"/>
+    <property name="jstl.api.ver"      value="3.0.0"/>
+    <property name="jstl.impl.ver"     value="3.0.1"/>
+
+    <!-- Compile classpath: servlet API from Tomcat + jars in WEB-INF/lib -->
+    <path id="compile.classpath">
+        <fileset dir="${tomcat.home}/lib" includes="servlet-api.jar"/>
+        <fileset dir="${lib.dir}" includes="*.jar"/>
+    </path>
+
+    <target name="clean" description="Delete build and dist folders">
+        <delete dir="${build.dir}"/>
+        <delete dir="${dist.dir}"/>
+    </target>
+
+    <!-- Downloads the jars from Maven Central into WebContent/WEB-INF/lib (skips files already there) -->
+    <target name="resolve" description="Download dependencies into WEB-INF/lib">
+        <mkdir dir="${lib.dir}"/>
+        <get src="${maven}/org/primefaces/primefaces/${primefaces.ver}/primefaces-${primefaces.ver}-jakarta.jar"
+             dest="${lib.dir}/primefaces-${primefaces.ver}-jakarta.jar" skipexisting="true"/>
+        <get src="${maven}/org/glassfish/jakarta.faces/${faces.ver}/jakarta.faces-${faces.ver}.jar"
+             dest="${lib.dir}/jakarta.faces-${faces.ver}.jar" skipexisting="true"/>
+        <get src="${maven}/org/jboss/weld/servlet/weld-servlet-shaded/${weld.ver}/weld-servlet-shaded-${weld.ver}.jar"
+             dest="${lib.dir}/weld-servlet-shaded-${weld.ver}.jar" skipexisting="true"/>
+        <get src="${maven}/jakarta/servlet/jsp/jstl/jakarta.servlet.jsp.jstl-api/${jstl.api.ver}/jakarta.servlet.jsp.jstl-api-${jstl.api.ver}.jar"
+             dest="${lib.dir}/jakarta.servlet.jsp.jstl-api-${jstl.api.ver}.jar" skipexisting="true"/>
+        <get src="${maven}/org/glassfish/web/jakarta.servlet.jsp.jstl/${jstl.impl.ver}/jakarta.servlet.jsp.jstl-${jstl.impl.ver}.jar"
+             dest="${lib.dir}/jakarta.servlet.jsp.jstl-${jstl.impl.ver}.jar" skipexisting="true"/>
+    </target>
+
+    <target name="init">
+        <fail unless="tomcat.home"
+              message="tomcat.home is not set. Edit build.properties (e.g. tomcat.home=C:/apache-tomcat-10.1.62)."/>
+        <available file="${tomcat.home}/lib/servlet-api.jar" property="tomcat.ok"/>
+        <fail unless="tomcat.ok"
+              message="${tomcat.home}/lib/servlet-api.jar not found. Check tomcat.home in build.properties."/>
+        <mkdir dir="${classes.dir}"/>
+        <mkdir dir="${dist.dir}"/>
+    </target>
+
+    <target name="compile" depends="init,resolve" description="Compile Java sources">
+        <javac srcdir="${src.dir}"
+               destdir="${classes.dir}"
+               release="${java.release}"
+               includeantruntime="false"
+               debug="true"
+               encoding="UTF-8">
+            <classpath refid="compile.classpath"/>
+        </javac>
+    </target>
+
+    <target name="war" depends="compile" description="Build dist/jsf-hello.war">
+        <war destfile="${dist.dir}/${war.name}.war"
+             webxml="${web.dir}/WEB-INF/web.xml"
+             needxmlfile="true">
+            <fileset dir="${web.dir}" excludes="WEB-INF/web.xml,META-INF/**"/>
+            <classes dir="${classes.dir}"/>
+            <metainf dir="${web.dir}/META-INF"/>
+        </war>
+        <echo message="Built ${dist.dir}/${war.name}.war"/>
+    </target>
+
+    <!-- Optional: copy the WAR into Tomcat's webapps folder -->
+    <target name="deploy" depends="war" description="Copy the WAR to ${tomcat.home}/webapps">
+        <copy file="${dist.dir}/${war.name}.war" todir="${tomcat.home}/webapps"/>
+        <echo message="Deployed. Start Tomcat and open http://localhost:8080/${war.name}/"/>
+    </target>
+
+</project>

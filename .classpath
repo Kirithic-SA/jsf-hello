@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<classpath>
+	<classpathentry kind="src" output="classes" path="src"/>
+	<classpathentry kind="var" path="JRE_LIB" sourcepath="JRE_SRC"/>
+	<classpathentry kind="lib" path="WebContent/WEB-INF/lib/jakarta.faces-4.0.5.jar"/>
+	<classpathentry kind="lib" path="WebContent/WEB-INF/lib/jakarta.servlet.jsp.jstl-3.0.1.jar"/>
+	<classpathentry kind="lib" path="WebContent/WEB-INF/lib/jakarta.servlet.jsp.jstl-api-3.0.0.jar"/>
+	<classpathentry kind="lib" path="WebContent/WEB-INF/lib/primefaces-14.0.0-jakarta.jar"/>
+	<classpathentry kind="lib" path="WebContent/WEB-INF/lib/weld-servlet-shaded-5.1.2.Final.jar"/>
+	<classpathentry kind="output" path="bin"/>
+</classpath>

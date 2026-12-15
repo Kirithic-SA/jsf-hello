@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core"
+      xmlns:p="http://primefaces.org/ui">
+
+<h:head>
+    <title>JSF + PrimeFaces Demo</title>
+</h:head>
+
+<h:body>
+    <h:form id="userForm">
+        <p:panel header="Enter your name" style="max-width:420px; margin:40px auto;">
+
+            <p:messages id="msgs" showDetail="true" closable="true"/>
+
+            <h:panelGrid columns="2" cellpadding="6">
+                <p:outputLabel for="username" value="User name:"/>
+                <p:inputText id="username" value="#{userBean.username}"
+                             required="true"
+                             requiredMessage="Please enter your name"/>
+            </h:panelGrid>
+
+            <p:commandButton value="Submit"
+                             action="#{userBean.submit}"
+                             update="userForm"
+                             icon="pi pi-check"/>
+
+            <h:panelGroup id="result" layout="block" style="margin-top:16px;">
+                <h:outputText value="#{userBean.greeting}"
+                              rendered="#{not empty userBean.greeting}"
+                              style="font-weight:bold;"/>
+            </h:panelGroup>
+        </p:panel>
+    </h:form>
+</h:body>
+</html>
